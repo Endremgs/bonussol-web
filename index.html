@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8" />
+  <meta name="bonussol-mode" content="static" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bonussol</title>
+  <meta name="description" content="Finn SAS EuroBonus-bonusreiser til sola – fleksibelt søk over flere flyplasser og datoer." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='26' fill='%23f59e0b'/><g stroke='%23f59e0b' stroke-width='8' stroke-linecap='round'><path d='M50 6v12M50 82v12M6 50h12M82 50h12M19 19l8 8M73 73l8 8M19 81l8-8M73 27l8-8'/></g></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="brand">
+        <span class="sun" aria-hidden="true"></span>
+        <div>
+          <h1>Bonussol</h1>
+          <p class="tag">SAS-bonusreiser til sola, sjekket mot vilkårene for Amex Classic Companion Ticket</p>
+        </div>
+      </div>
+      <div class="status" id="status" title="Tilkobling til sas.no"><span class="dot"></span><span class="status-text">Klar</span></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <aside class="ct-banner" id="ctBanner" hidden></aside>
+
+    <form class="panel search" id="searchForm" autocomplete="off">
+      <section class="field-group">
+        <h2><span class="step">1</span> Når kan du reise?</h2>
+        <div class="chips" id="holidayChips" role="group" aria-label="Ferier"></div>
+        <div class="dates">
+          <label>Tidligste avreise
+            <input type="date" id="earliest" required />
+          </label>
+          <label>Siste hjemkomst
+            <input type="date" id="latest" required />
+          </label>
+          <label>Ønsket opphold
+            <span class="stepper"><button type="button" data-step="nights:-1" aria-label="Færre netter">−</button><output id="nightsOut">7</output><button type="button" data-step="nights:1" aria-label="Flere netter">+</button></span>
+            <small>netter</small>
+          </label>
+          <label>Fleksibilitet
+            <span class="stepper"><button type="button" data-step="flex:-1" aria-label="Mindre fleksibel">−</button><output id="flexOut">±1</output><button type="button" data-step="flex:1" aria-label="Mer fleksibel">+</button></span>
+            <small id="nightsRange">6–8 netter</small>
+          </label>
+        </div>
+        <p class="hint" id="windowHint"></p>
+      </section>
+
+      <section class="field-group">
+        <h2><span class="step">2</span> Hvor kan du reise fra?</h2>
+        <div class="chips" id="originChips" role="group" aria-label="Avreiseflyplasser"></div>
+        <p class="hint">Første valgte flyplass regnes som hjemme. Avganger fra andre flyplasser rangeres lavere fordi du må komme deg dit selv. Tallet på hver valgt flyplass (f.eks. <b>6/6</b>) viser hvor mange av destinasjonene dine SAS har bonusruter til derfra. Fra europeiske hubber utenfor Norden selger SAS nesten bare bonusreiser til Skandinavia.</p>
+      </section>
+
+      <section class="field-group">
+        <h2><span class="step">3</span> Hvor vil du?</h2>
+        <div class="chips groups" id="groupChips" role="group" aria-label="Destinasjonsgrupper"></div>
+        <div class="dest-tools">
+          <input type="search" id="destFilter" placeholder="Filtrer: by, land eller kode …" aria-label="Filtrer destinasjoner" />
+          <button type="button" class="link" id="destClear">Fjern alle</button>
+          <span class="count" id="destCount"></span>
+        </div>
+        <div class="dest-grid" id="destGrid" aria-live="polite"></div>
+      </section>
+
+      <section class="field-group inline">
+        <h2><span class="step">4</span> Reisende og kabin</h2>
+        <div class="row">
+          <label>Reisende
+            <select id="pax">
+              <option value="1">1</option>
+              <option value="2" selected>2 (Companion Ticket)</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </label>
+          <label>Kabin
+            <select id="cabin">
+              <option value="go">Bare SAS Go (økonomi)</option>
+              <option value="goplus">Go eller Plus</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="direct" /> Bare direktefly</label>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="submit" class="primary" id="searchBtn">Finn bonusreiser</button>
+        <button type="button" class="ghost" id="watchBtn" title="Kjør søket automatisk og varsle om nye treff">Overvåk dette søket</button>
+        <button type="button" class="ghost" id="shareBtn" title="Kopier lenke til dette søket">Kopier lenke</button>
+        <span class="route-estimate" id="routeEstimate"></span>
+      </div>
+      <div class="progress" id="progress" hidden><div class="bar"><span id="progressBar"></span></div><span id="progressText"></span></div>
+    </form>
+
+    <section id="results" class="results" aria-live="polite"></section>
+
+    <section class="panel watches" id="watchesPanel" hidden>
+      <h2>Overvåkede søk</h2>
+      <p class="hint">Mens serveren kjører sjekkes disse automatisk hver 3. time. Nye treff gir en varsling på Mac og merkes med <span class="badge new">NY</span>.</p>
+      <ul id="watchList"></ul>
+    </section>
+
+    <footer class="foot">
+      <p>Data hentes fra SAS sin offentlige bonusreise-søker («award finder») på sas.no. Den viser hvilke datoer det finnes bonusseter, men ikke poengpris, skatter eller flytider. Alt bestilles hos SAS. Bonussol er ikke tilknyttet SAS eller American Express.</p>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
